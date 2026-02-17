@@ -7,6 +7,10 @@ import 'screens/terms_acceptance.dart';
 import 'screens/account_created.dart';
 import 'screens/login_page.dart';
 import 'screens/home_page.dart';
+import 'screens/apartment_type_selection.dart';
+import 'screens/available_units.dart';
+import 'screens/extras_selection.dart';
+import 'screens/application_summary.dart';
 import 'widgets/page_transitions.dart';
 
 void main() {
@@ -38,25 +42,41 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      initialRoute: '/splash',
+      initialRoute:
+          '/apartment-selection', // Temporarily change from '/login' to '/apartment-selection'
       onGenerateRoute: (settings) {
+        print('🔵 Navigating to: ${settings.name}'); // Debug print
         switch (settings.name) {
-          case '/splash':
-            return FadePageTransition(page: SplashScreen());
-          case '/id-verification':
-            return SharedAxisPageTransition(page: IDVerificationPage());
-          case '/email-verification':
-            return SharedAxisPageTransition(page: EmailVerificationPage());
-          case '/password-setup':
-            return SharedAxisPageTransition(page: PasswordSetupPage());
-          case '/terms':
-            return SharedAxisPageTransition(page: TermsAcceptancePage());
-          case '/account-created':
-            return SharedAxisPageTransition(page: AccountCreatedPage());
           case '/login':
-            return SharedAxisPageTransition(page: LoginPage());
+            return SharedAxisPageTransition(page: const LoginPage());
+          case '/splash':
+            return FadePageTransition(page: const SplashScreen());
+          case '/id-verification':
+            return SharedAxisPageTransition(page: const IDVerificationPage());
+          case '/email-verification':
+            return SharedAxisPageTransition(
+              page: const EmailVerificationPage(),
+            );
+          case '/password-setup':
+            return SharedAxisPageTransition(page: const PasswordSetupPage());
+          case '/terms':
+            return SharedAxisPageTransition(page: const TermsAcceptancePage());
+          case '/account-created':
+            return SharedAxisPageTransition(page: const AccountCreatedPage());
+          case '/apartment-selection':
+            return SharedAxisPageTransition(
+              page: const ApartmentTypeSelectionPage(),
+            );
+          case '/available-units':
+            return SharedAxisPageTransition(page: const AvailableUnitsPage());
+          case '/extras-selection':
+            return SharedAxisPageTransition(page: const ExtrasSelectionPage());
+          case '/application-summary':
+            return SharedAxisPageTransition(
+              page: const ApplicationSummaryPage(),
+            );
           case '/home':
-            return SharedAxisPageTransition(page: HomePage());
+            return SharedAxisPageTransition(page: const HomePage());
           default:
             return null;
         }

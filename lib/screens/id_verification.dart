@@ -15,11 +15,11 @@ class _IDVerificationPageState extends State<IDVerificationPage>
   final _idController = TextEditingController();
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
-  
+
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-  
+
   bool _isLoading = false;
   bool _idValidated = false;
   String? _extractedGender;
@@ -28,27 +28,29 @@ class _IDVerificationPageState extends State<IDVerificationPage>
 
   Map<String, String>? _parseSAIDNumber(String id) {
     if (id.length != 13) return null;
-    
+
     try {
       String year = id.substring(0, 2);
       String month = id.substring(2, 4);
       String day = id.substring(4, 6);
-      
+
       int yearInt = int.parse(year);
       int currentYear = DateTime.now().year;
-      
+
       if (yearInt > int.parse(currentYear.toString().substring(2))) {
         year = '19$year';
       } else {
         year = '20$year';
       }
-      
+
       int genderDigit = int.parse(id.substring(6, 7));
       String gender = genderDigit >= 5 ? 'Male' : 'Female';
-      
+
       int citizenshipDigit = int.parse(id.substring(10, 11));
-      String citizenship = citizenshipDigit == 0 ? 'SA Citizen' : 'Permanent Resident';
-      
+      String citizenship = citizenshipDigit == 0
+          ? 'SA Citizen'
+          : 'Permanent Resident';
+
       return {
         'dob': '$year-$month-$day',
         'gender': gender,
@@ -70,12 +72,12 @@ class _IDVerificationPageState extends State<IDVerificationPage>
     if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
       return 'ID number must contain only numbers';
     }
-    
+
     final parsed = _parseSAIDNumber(value);
     if (parsed == null) {
       return 'Invalid ID number format';
     }
-    
+
     return null;
   }
 
@@ -86,29 +88,30 @@ class _IDVerificationPageState extends State<IDVerificationPage>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    
+
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
-    
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.2),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-    
+
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+
     _animationController.forward();
   }
 
   Future<void> _verifyID() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      
+
       final idData = _parseSAIDNumber(_idController.text);
-      
+
       await Future.delayed(const Duration(seconds: 2));
-      
+
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -117,10 +120,11 @@ class _IDVerificationPageState extends State<IDVerificationPage>
           _extractedDob = idData?['dob'];
           _extractedCitizenship = idData?['citizenship'];
         });
-        
+
         _firstNameController.text = 'Thabisa';
         _lastNameController.text = 'Ndlovu';
-        
+
+        // Show success dialog
         showDialog(
           context: context,
           barrierDismissible: false,
@@ -128,39 +132,36 @@ class _IDVerificationPageState extends State<IDVerificationPage>
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            title: const Icon(
-              Icons.verified,
-              color: Colors.green,
-              size: 60,
-            ),
+            title: const Icon(Icons.verified, color: Colors.green, size: 60),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
                   'ID Verified Successfully!',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
-                _buildInfoRow('Full Name', 'Thabisa Ndlovu'),
+                _buildInfoRow(
+                  'Full Name',
+                  '${_firstNameController.text} ${_lastNameController.text}',
+                ),
                 _buildInfoRow('Date of Birth', _extractedDob ?? ''),
                 _buildInfoRow('Gender', _extractedGender ?? ''),
                 _buildInfoRow('Citizenship', _extractedCitizenship ?? ''),
-                _buildInfoRow('Age', '${idData?['age']} years'),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.pushNamed(context, '/email-verification');
+                  Navigator.pop(context); // Close dialog
+                  // Navigate DIRECTLY to apartment selection (skip email/password for now)
+                  Navigator.pushReplacementNamed(
+                    context,
+                    '/apartment-selection',
+                  );
                 },
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.green,
-                ),
-                child: const Text('CONTINUE'),
+                style: TextButton.styleFrom(foregroundColor: Colors.green),
+                child: const Text('CONTINUE TO APARTMENT SELECTION'),
               ),
             ],
           ),
@@ -177,17 +178,11 @@ class _IDVerificationPageState extends State<IDVerificationPage>
         children: [
           Text(
             label,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
           ),
           Text(
             value,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
         ],
       ),
@@ -232,7 +227,7 @@ class _IDVerificationPageState extends State<IDVerificationPage>
                       ],
                     ),
                     const SizedBox(height: 32),
-                    
+
                     Container(
                       width: 80,
                       height: 80,
@@ -247,7 +242,7 @@ class _IDVerificationPageState extends State<IDVerificationPage>
                       ),
                     ),
                     const SizedBox(height: 24),
-                    
+
                     const Text(
                       'Verify Your Identity',
                       style: TextStyle(
@@ -266,7 +261,7 @@ class _IDVerificationPageState extends State<IDVerificationPage>
                       ),
                     ),
                     const SizedBox(height: 32),
-                    
+
                     AnimatedInput(
                       controller: _idController,
                       label: 'SA ID Number',
@@ -275,7 +270,7 @@ class _IDVerificationPageState extends State<IDVerificationPage>
                       validator: _validateSAIDNumber,
                     ),
                     const SizedBox(height: 16),
-                    
+
                     AnimatedInput(
                       controller: _firstNameController,
                       label: 'First Name',
@@ -288,7 +283,7 @@ class _IDVerificationPageState extends State<IDVerificationPage>
                       },
                     ),
                     const SizedBox(height: 16),
-                    
+
                     AnimatedInput(
                       controller: _lastNameController,
                       label: 'Last Name',
@@ -301,7 +296,7 @@ class _IDVerificationPageState extends State<IDVerificationPage>
                       },
                     ),
                     const SizedBox(height: 32),
-                    
+
                     AnimatedButton(
                       onPressed: _verifyID,
                       text: 'Verify ID with Home Affairs',
@@ -348,17 +343,27 @@ class _IDVerificationPageState extends State<IDVerificationPage>
               fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
             ),
           ),
+          const SizedBox(height: 30),
+          const Divider(),
+          const SizedBox(height: 10),
+          TextButton(
+            onPressed: () {
+              print('🟠 Test button pressed - going to apartment selection');
+              Navigator.pushNamed(context, '/apartment-selection');
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.orange),
+            child: const Text(
+              '🔧 TEST: Skip to Apartment Selection',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildStepLine() {
-    return Container(
-      width: 20,
-      height: 2,
-      color: Colors.grey.shade300,
-    );
+    return Container(width: 20, height: 2, color: Colors.grey.shade300);
   }
 
   @override

@@ -5,6 +5,7 @@ class AnimatedButton extends StatefulWidget {
   final String text;
   final IconData? icon;
   final bool isLoading;
+  final bool isDisabled;
   final Color? color;
 
   const AnimatedButton({
@@ -13,6 +14,7 @@ class AnimatedButton extends StatefulWidget {
     required this.text,
     this.icon,
     this.isLoading = false,
+    this.isDisabled = false,
     this.color,
   });
 
@@ -34,9 +36,10 @@ class _AnimatedButtonState extends State<AnimatedButton>
       lowerBound: 0.0,
       upperBound: 0.1,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.95,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -47,34 +50,42 @@ class _AnimatedButtonState extends State<AnimatedButton>
 
   @override
   Widget build(BuildContext context) {
+    bool isEnabled = !widget.isDisabled && !widget.isLoading;
+
     return GestureDetector(
-      onTapDown: (_) => _controller.forward(),
-      onTapUp: (_) => _controller.reverse(),
-      onTapCancel: () => _controller.reverse(),
+      onTapDown: isEnabled ? (_) => _controller.forward() : null,
+      onTapUp: isEnabled ? (_) => _controller.reverse() : null,
+      onTapCancel: isEnabled ? () => _controller.reverse() : null,
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: Container(
           height: 50,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                widget.color ?? Colors.blue,
-                (widget.color ?? Colors.blue).withOpacity(0.8),
-              ],
-            ),
+            gradient: isEnabled
+                ? LinearGradient(
+                    colors: [
+                      widget.color ?? Colors.blue,
+                      (widget.color ?? Colors.blue).withOpacity(0.8),
+                    ],
+                  )
+                : LinearGradient(
+                    colors: [Colors.grey.shade400, Colors.grey.shade300],
+                  ),
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: (widget.color ?? Colors.blue).withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: isEnabled
+                ? [
+                    BoxShadow(
+                      color: (widget.color ?? Colors.blue).withOpacity(0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: widget.isLoading ? null : widget.onPressed,
+              onTap: isEnabled ? widget.onPressed : null,
               borderRadius: BorderRadius.circular(12),
               child: Center(
                 child: widget.isLoading
@@ -90,13 +101,20 @@ class _AnimatedButtonState extends State<AnimatedButton>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (widget.icon != null) ...[
-                            Icon(widget.icon, color: Colors.white),
+                            Icon(
+                              widget.icon,
+                              color: isEnabled
+                                  ? Colors.white
+                                  : Colors.grey.shade600,
+                            ),
                             const SizedBox(width: 8),
                           ],
                           Text(
                             widget.text,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: isEnabled
+                                  ? Colors.white
+                                  : Colors.grey.shade600,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),

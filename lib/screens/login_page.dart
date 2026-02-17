@@ -13,7 +13,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  
+
   bool _isPasswordVisible = false;
   bool _isLoading = false;
   bool _rememberMe = false;
@@ -21,11 +21,11 @@ class _LoginPageState extends State<LoginPage> {
   void _login() {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      
+
       Future.delayed(const Duration(seconds: 1), () {
         if (mounted) {
           setState(() => _isLoading = false);
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Row(
@@ -42,7 +42,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           );
-          
+
           Navigator.pushReplacementNamed(context, '/home');
         }
       });
@@ -83,6 +83,7 @@ class _LoginPageState extends State<LoginPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Logo
                   Container(
                     width: 80,
                     height: 80,
@@ -97,7 +98,8 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  
+
+                  // Welcome Text
                   const Text(
                     'Welcome Back',
                     style: TextStyle(
@@ -110,14 +112,12 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 8),
                   Text(
                     'Sign in to continue',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  
+
+                  // Email Field
                   AnimatedInput(
                     controller: _emailController,
                     label: 'Email',
@@ -126,7 +126,8 @@ class _LoginPageState extends State<LoginPage> {
                     validator: _validateEmail,
                   ),
                   const SizedBox(height: 16),
-                  
+
+                  // Password Field
                   AnimatedInput(
                     controller: _passwordController,
                     label: 'Password',
@@ -147,7 +148,8 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     validator: _validatePassword,
                   ),
-                  
+
+                  // Remember Me & Forgot Password
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -175,7 +177,9 @@ class _LoginPageState extends State<LoginPage> {
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Password reset sent to your email'),
+                              content: Text(
+                                'Password reset sent to your email',
+                              ),
                               backgroundColor: Colors.green,
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -189,7 +193,8 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  
+
+                  // Login Button
                   AnimatedButton(
                     onPressed: _login,
                     text: 'Login',
@@ -197,7 +202,8 @@ class _LoginPageState extends State<LoginPage> {
                     isLoading: _isLoading,
                   ),
                   const SizedBox(height: 16),
-                  
+
+                  // Register Link
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -218,6 +224,24 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ],
+                  ),
+
+                  // 🔧 TEST BUTTON - Properly placed at the bottom
+                  const SizedBox(height: 30),
+                  const Divider(),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () {
+                      print(
+                        '🟠 Test button pressed - navigating to apartment selection',
+                      );
+                      Navigator.pushNamed(context, '/apartment-selection');
+                    },
+                    style: TextButton.styleFrom(foregroundColor: Colors.orange),
+                    child: const Text(
+                      '🔧 TEST: Go to Apartment Selection',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
