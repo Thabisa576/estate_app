@@ -43,6 +43,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           );
 
+          // Navigate to Home Page on successful login
           Navigator.pushReplacementNamed(context, '/home');
         }
       });
@@ -112,7 +113,10 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 8),
                   Text(
                     'Sign in to continue',
-                    style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey.shade600,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
@@ -177,9 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
-                                'Password reset sent to your email',
-                              ),
+                              content: Text('Password reset sent to your email'),
                               backgroundColor: Colors.green,
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -213,6 +215,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       TextButton(
                         onPressed: () {
+                          print('🟢 Register button pressed - navigating to ID verification');
                           Navigator.pushNamed(context, '/id-verification');
                         },
                         style: TextButton.styleFrom(
@@ -226,18 +229,18 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
 
-                  // 🔧 TEST BUTTON - Properly placed at the bottom
+                  // Test Button for Apartment Selection
                   const SizedBox(height: 30),
                   const Divider(),
                   const SizedBox(height: 10),
                   TextButton(
                     onPressed: () {
-                      print(
-                        '🟠 Test button pressed - navigating to apartment selection',
-                      );
+                      print('🟠 Test button pressed - navigating to apartment selection');
                       Navigator.pushNamed(context, '/apartment-selection');
                     },
-                    style: TextButton.styleFrom(foregroundColor: Colors.orange),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.orange,
+                    ),
                     child: const Text(
                       '🔧 TEST: Go to Apartment Selection',
                       style: TextStyle(fontWeight: FontWeight.bold),
